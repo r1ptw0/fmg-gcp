@@ -1,6 +1,6 @@
 # fmg-gcp — FortiManager-VM (BYOL) on Google Cloud
 
-Minimal, opinionated Terraform to stand up a **single BYOL FortiManager-VM** on GCP, with its **own VPC, one subnet, a public IP**, and a small firewall allow-list. Wraps the upstream [`fortinetdev/terraform-google-cloud-modules`](https://github.com/fortinetdev/terraform-google-cloud-modules) modules (`gcp/vpc` + `fortinet/generic_vm_standalone`), pinned to a specific version.
+Minimal, opinionated Terraform to stand up a **single BYOL FortiManager-VM** on GCP, with its **own VPC, one subnet, a public IP**, and a small firewall allow-list. Everything is self-contained — the two supporting modules (`gcp/vpc` and `fortinet/generic_vm_standalone`) are **vendored locally** under [`./modules`](./modules) as verbatim copies of [`fortinetdev/terraform-google-cloud-modules`](https://github.com/fortinetdev/terraform-google-cloud-modules)`@1.4.3`. No remote module fetch at `terraform init`.
 
 ```
         Internet
@@ -156,14 +156,37 @@ Double-check that you've backed up any FortiManager configuration / ADOM data fi
 
 ```
 .
-├── main.tf                  # VPC + FortiManager module wiring
+├── main.tf                  # VPC + FortiManager module wiring (local sources)
 ├── variables.tf             # All inputs + documentation
 ├── outputs.tf               # Post-apply outputs (IP, GUI URL, password)
 ├── providers.tf             # google provider block
 ├── versions.tf              # Terraform + provider version constraints
 ├── terraform.tfvars.example # Copy → terraform.tfvars; gitignored once populated
+├── modules/
+│   ├── gcp/vpc/                           # Vendored: VPC + subnet + firewall
+│   └── fortinet/generic_vm_standalone/    # Vendored: Forti VM + bootstrap
+├── LICENSE                  # Apache-2.0 (inherited from vendored modules)
+├── NOTICE                   # Attribution for the vendored modules
 ├── .gitignore               # State, tfvars, licenses, keys — never committed
 └── README.md
+```
+
+### Vendored modules
+
+`modules/gcp/vpc/` and `modules/fortinet/generic_vm_standalone/` are straight copies of the corresponding directories in [`fortinetdev/terraform-google-cloud-modules`](https://github.com/fortinetdev/terraform-google-cloud-modules) at tag `1.4.3`. Keeping them vendored means:
+
+- `terraform init` downloads only providers, not modules — no registry outage can block a deploy.
+- The exact module code you're deploying is reviewable in this repo's git history.
+- The upstream image catalogue (`modules/fortinet/generic_vm_standalone/image_lookup.json`) is retained in full, so switching `fmg_image_version` — or repurposing the VM module for another Fortinet product — works offline.
+
+To refresh the vendored copies from upstream:
+
+```bash
+git clone --depth 1 --branch v1.4.3 \
+  https://github.com/fortinetdev/terraform-google-cloud-modules /tmp/upstream
+rsync -a --delete /tmp/upstream/modules/gcp/vpc/ ./modules/gcp/vpc/
+rsync -a --delete /tmp/upstream/modules/fortinet/generic_vm_standalone/ \
+  ./modules/fortinet/generic_vm_standalone/
 ```
 
 ## References
@@ -175,4 +198,4 @@ Double-check that you've backed up any FortiManager configuration / ADOM data fi
 
 ## License
 
-Apache-2.0 (matching the upstream Fortinet modules this project composes).
+Apache-2.0 — see [`LICENSE`](./LICENSE) and [`NOTICE`](./NOTICE) (inherited from the upstream Fortinet modules vendored under `./modules`).

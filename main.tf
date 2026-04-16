@@ -6,9 +6,10 @@
 # Egress to 0.0.0.0/0 is enabled by default in any GCP network; ingress is
 # governed by the firewall rules below.
 #
-# Upstream modules (pinned for reproducibility):
-#   - fortinetdev/cloud-modules/google//modules/gcp/vpc
-#   - fortinetdev/cloud-modules/google//modules/fortinet/generic_vm_standalone
+# Modules used (vendored under ./modules, no remote fetch at init time):
+#   - ./modules/gcp/vpc
+#   - ./modules/fortinet/generic_vm_standalone
+# Both are verbatim copies of fortinetdev/terraform-google-cloud-modules@1.4.3.
 # ---------------------------------------------------------------------------
 
 locals {
@@ -24,8 +25,7 @@ locals {
 # disabled), one subnet per entry in `subnets`, and one firewall rule per
 # entry in `firewall_rules`. Default egress (allow all) is left in place.
 module "vpc" {
-  source  = "fortinetdev/cloud-modules/google//modules/gcp/vpc"
-  version = "1.4.3"
+  source = "./modules/gcp/vpc"
 
   network_name = local.network_name
 
@@ -85,8 +85,7 @@ module "vpc" {
 # image from image_lookup.json using (product, version), renders the
 # bootstrap template, and creates the compute instance + any extra disks.
 module "fortimanager" {
-  source  = "fortinetdev/cloud-modules/google//modules/fortinet/generic_vm_standalone"
-  version = "1.4.3"
+  source = "./modules/fortinet/generic_vm_standalone"
 
   prefix       = var.prefix
   hostname     = var.hostname
