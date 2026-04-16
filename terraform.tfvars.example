@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# Example variables file.
+#   1. Copy to terraform.tfvars (gitignored).
+#   2. Fill in your own values.
+#   3. Never commit the populated file — it may contain license paths,
+#      passwords, or a FortiFlex token.
+# ---------------------------------------------------------------------------
+
+# ---- GCP placement ----
+project_id = "your-gcp-project-id"
+region     = "us-central1"
+zone       = "us-central1-a"
+
+# ---- Naming ----
+prefix   = "fmg"
+hostname = "fortimanager"
+
+# ---- VM sizing ----
+# 4 vCPU / 15 GB is the reference shape. Bump up for larger deployments.
+machine_type = "n1-standard-4"
+
+# ---- Networking ----
+subnet_cidr = "10.10.0.0/24"
+
+# TIGHTEN THESE before real use. 0.0.0.0/0 is only for lab bring-up.
+mgmt_source_ranges = ["0.0.0.0/0"] # GUI (443) + SSH (22) + ICMP
+fgfm_source_ranges = ["0.0.0.0/0"] # TCP 541 from managed FortiGates
+
+# ---- Image ----
+# Only BYOL is available for FortiManager on GCP.
+fmg_image_version = "7.6.5"
+
+# ---- Credentials / licensing ----
+# Leave admin_password blank to use the GCP instance id as the first-login
+# password. You can retrieve it with: terraform output -raw default_password
+admin_password = ""
+
+# Pick exactly ONE licensing method (leave the other blank):
+license_file    = "/absolute/path/to/fortimanager.lic"
+# fortiflex_token = "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+
+# ---- Log / data disk ----
+log_disk_size_gb = 80
+log_disk_type    = "pd-balanced"

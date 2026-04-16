@@ -1,0 +1,52 @@
+# ---- Terraform ----
+# Local Terraform working dirs, provider binaries, plugin cache
+**/.terraform/
+**/.terraform.lock.hcl.bak
+
+# State files - NEVER commit these (may contain secrets)
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Crash log files
+crash.log
+crash.*.log
+
+# ---- Variable files (may contain credentials / license paths) ----
+# terraform.tfvars and any *.auto.tfvars are user-specific; never commit.
+terraform.tfvars
+terraform.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+# Keep only the documented example:
+!terraform.tfvars.example
+
+# ---- Plan artifacts ----
+*.tfplan
+*.tfplan.*
+
+# ---- Override files (local-only by convention) ----
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# ---- Secrets / licenses ----
+# FortiManager BYOL license files and FortiFlex tokens must never be committed.
+*.lic
+*.license
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# ---- OS / editor cruft ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
